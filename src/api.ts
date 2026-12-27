@@ -41,7 +41,7 @@ export interface StreamChatCallbacks {
     engine: string;
     latency_ms: number;
   }) => void;
-  onError?: (err: string) => void;
+  onError?: (err: string, status?: number) => void;
 }
 
 export async function streamGenieChat(
@@ -66,8 +66,9 @@ export async function streamGenieChat(
   });
 
   if (!res.ok || !res.body) {
-    const text = await res.text().catch(() => 'Stream failed');
-    cbs.onError?.(text);
+    const data = await res.json().catch(() => null);
+    const msg = data?.message || data?.error || (await res.text().catch(() => 'Stream failed'));
+    cbs.onError?.(msg, res.status);
     return;
   }
 

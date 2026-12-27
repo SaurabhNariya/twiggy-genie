@@ -81,10 +81,12 @@ export default function App() {
   // Voice I/O
   const [listening, setListening] = useState(false);
   const [ttsOn, setTtsOn] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<'en-IN' | 'hi-IN'>('en-IN');
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const voiceTranscriptRef = useRef('');
   const voiceSilenceTimerRef = useRef<number | null>(null);
   const voiceSentRef = useRef(false);
+  const sendMessageRef = useRef<(raw?: string) => void>(() => {});
 
   // Modals & toast
   const [showProfile, setShowProfile] = useState(false);
@@ -170,7 +172,7 @@ export default function App() {
     if (captured && !voiceSentRef.current) {
       voiceSentRef.current = true;
       setInput(captured);
-      sendMessage(captured);
+      sendMessageRef.current(captured);
     }
   };
 
@@ -200,7 +202,7 @@ export default function App() {
       start: () => void;
       stop: () => void;
     };
-    rec.lang = 'en-IN';
+    rec.lang = voiceLang;
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
@@ -208,6 +210,7 @@ export default function App() {
     voiceSentRef.current = false;
 
     rec.onresult = (e) => {
+      if (voiceSentRef.current) return;
       let finalText = '';
       let interimText = '';
       for (let i = 0; i < e.results.length; i++) {
@@ -224,7 +227,7 @@ export default function App() {
       clearVoiceTimer();
       voiceSilenceTimerRef.current = window.setTimeout(() => {
         finalizeVoiceAndSend();
-      }, 2000);
+      }, 2200);
     };
     rec.onend = () => {
       clearVoiceTimer();
@@ -233,7 +236,7 @@ export default function App() {
       const captured = voiceTranscriptRef.current.trim();
       if (captured && !voiceSentRef.current) {
         voiceSentRef.current = true;
-        sendMessage(captured);
+        sendMessageRef.current(captured);
       }
     };
     rec.onerror = (e) => {
@@ -320,7 +323,15 @@ export default function App() {
           }
           speak(payload.reply);
         },
-        onError: (err) => {
+        onError: (err, status) => {
+          if (status === 401) {
+            setStoredToken(null);
+            setUser(null);
+            setMessages([]);
+            setCart(null);
+            toast('Session expired after server restart — please sign in again.', 'err');
+            return;
+          }
           toast(err, 'err');
           setMessages((prev) => [
             ...prev,
@@ -338,6 +349,7 @@ export default function App() {
     setLiveTraces([]);
     setSending(false);
   };
+  sendMessageRef.current = sendMessage;
 
   const handleConfirmPreview = async (preview: OrderPreview) => {
     setSending(true);
@@ -748,6 +760,14 @@ export default function App() {
                   }}
                   className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1.5 focus-within:border-brand-400 focus-within:bg-white"
                 >
+                  <button
+                    type="button"
+                    onClick={() => setVoiceLang((l) => (l === 'en-IN' ? 'hi-IN' : 'en-IN'))}
+                    className="h-8 shrink-0 rounded-lg bg-white px-2 text-[10px] font-bold text-slate-600 ring-1 ring-slate-200 transition hover:text-brand-600"
+                    title="Switch voice recognition language (Indian English / Hindi-Hinglish)"
+                  >
+                    {voiceLang === 'en-IN' ? 'EN' : 'HI'}
+                  </button>
                   <button
                     type="button"
                     onClick={handleToggleVoice}
