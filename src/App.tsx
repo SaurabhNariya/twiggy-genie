@@ -81,7 +81,10 @@ export default function App() {
   // Voice I/O
   const [listening, setListening] = useState(false);
   const [ttsOn, setTtsOn] = useState(false);
-  const recognitionRef = useRef<unknown>(null);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const voiceTranscriptRef = useRef('');
+  const voiceSilenceTimerRef = useRef<number | null>(null);
+  const voiceSentRef = useRef(false);
 
   // Modals & toast
   const [showProfile, setShowProfile] = useState(false);
@@ -145,6 +148,32 @@ export default function App() {
     }
   };
 
+  const clearVoiceTimer = () => {
+    if (voiceSilenceTimerRef.current !== null) {
+      window.clearTimeout(voiceSilenceTimerRef.current);
+      voiceSilenceTimerRef.current = null;
+    }
+  };
+
+  const finalizeVoiceAndSend = () => {
+    clearVoiceTimer();
+    const captured = voiceTranscriptRef.current.trim();
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // ignore already-stopped errors
+      }
+      recognitionRef.current = null;
+    }
+    setListening(false);
+    if (captured && !voiceSentRef.current) {
+      voiceSentRef.current = true;
+      setInput(captured);
+      sendMessage(captured);
+    }
+  };
+
   const handleToggleVoice = () => {
     const SpeechRec = (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
       .SpeechRecognition ||
@@ -155,31 +184,71 @@ export default function App() {
       return;
     }
     if (listening && recognitionRef.current) {
-      (recognitionRef.current as { stop: () => void }).stop();
-      setListening(false);
+      finalizeVoiceAndSend();
       return;
     }
     const rec = new SpeechRec() as {
       lang: string;
+      continuous: boolean;
       interimResults: boolean;
-      onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+      maxAlternatives: number;
+      onresult: (e: {
+        results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+      }) => void;
       onend: () => void;
-      onerror: () => void;
+      onerror: (e: { error?: string }) => void;
       start: () => void;
+      stop: () => void;
     };
     rec.lang = 'en-IN';
-    rec.interimResults = false;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    voiceTranscriptRef.current = '';
+    voiceSentRef.current = false;
+
     rec.onresult = (e) => {
-      const transcript = e.results?.[0]?.[0]?.transcript || '';
-      if (transcript) {
-        setInput(transcript);
-        sendMessage(transcript);
+      let finalText = '';
+      let interimText = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i];
+        const chunk = res?.[0]?.transcript || '';
+        if (res.isFinal) finalText += `${chunk} `;
+        else interimText += chunk;
+      }
+      const combined = `${finalText}${interimText}`.replace(/\s+/g, ' ').trim();
+      voiceTranscriptRef.current = combined;
+      setInput(combined);
+
+      // Reset silence timer on every word so short pauses never cut off speech
+      clearVoiceTimer();
+      voiceSilenceTimerRef.current = window.setTimeout(() => {
+        finalizeVoiceAndSend();
+      }, 2000);
+    };
+    rec.onend = () => {
+      clearVoiceTimer();
+      recognitionRef.current = null;
+      setListening(false);
+      const captured = voiceTranscriptRef.current.trim();
+      if (captured && !voiceSentRef.current) {
+        voiceSentRef.current = true;
+        sendMessage(captured);
       }
     };
-    rec.onend = () => setListening(false);
-    rec.onerror = () => setListening(false);
+    rec.onerror = (e) => {
+      clearVoiceTimer();
+      recognitionRef.current = null;
+      setListening(false);
+      if (e.error === 'not-allowed') {
+        toast('Microphone access denied. Allow mic permission in browser settings.', 'err');
+      } else if (e.error && e.error !== 'no-speech' && e.error !== 'aborted') {
+        toast(`Voice error: ${e.error}`, 'err');
+      }
+    };
     recognitionRef.current = rec;
     setListening(true);
+    toast('Listening… speak your full order (pause 2s or click mic to send).');
     rec.start();
   };
 
@@ -692,7 +761,11 @@ export default function App() {
                   <input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder='Order in English or Hinglish… e.g. "spicy veg under ₹300"'
+                    placeholder={
+                      listening
+                        ? 'Listening… speak your full sentence (pause 2s or tap mic to send)'
+                        : 'Order in English or Hinglish… e.g. "spicy veg under ₹300"'
+                    }
                     className="flex-1 bg-transparent px-2 text-sm text-slate-900 outline-none placeholder:text-slate-400"
                   />
                   <button
