@@ -22,6 +22,10 @@ export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}
   const res = await fetch(path, { ...init, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401 && path !== '/api/auth/login' && path !== '/api/auth/signup') {
+      setStoredToken(null);
+      window.dispatchEvent(new CustomEvent('twiggy:unauthorized'));
+    }
     throw new Error(data.message || data.error || `Request failed (${res.status})`);
   }
   return data as T;

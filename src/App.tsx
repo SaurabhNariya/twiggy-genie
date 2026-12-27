@@ -122,6 +122,19 @@ export default function App() {
   };
 
   useEffect(() => {
+    const onUnauthorized = () => {
+      setStoredToken(null);
+      setUser(null);
+      setMessages([]);
+      setCart(null);
+      setPendingPreview(null);
+      toast('Session expired after server restart — please sign in again.', 'err');
+    };
+    window.addEventListener('twiggy:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('twiggy:unauthorized', onUnauthorized);
+  }, []);
+
+  useEffect(() => {
     const token = getStoredToken();
     if (!token) {
       setBooting(false);

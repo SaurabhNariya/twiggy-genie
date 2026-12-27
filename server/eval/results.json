@@ -1,6 +1,6 @@
 {
   "summary": {
-    "timestamp": "2026-12-27T16:33:03.715Z",
+    "timestamp": "2026-12-27T17:42:03.896Z",
     "engine": "local-planner",
     "total_intents": 40,
     "passed": 40,
@@ -8,7 +8,7 @@
     "task_success_rate_pct": 100,
     "constraint_violations": 0,
     "avg_tool_calls": 2.6,
-    "avg_latency_ms": 6.8,
+    "avg_latency_ms": 6.7,
     "total_cost_usd": 0,
     "avg_cost_usd": 0
   },
@@ -44,7 +44,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 12,
+      "latency_ms": 14,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -68,7 +68,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 9,
+      "latency_ms": 8,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -80,7 +80,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 8,
+      "latency_ms": 7,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -116,7 +116,7 @@
       "pass": true,
       "issues": [],
       "tools": 4,
-      "latency_ms": 11,
+      "latency_ms": 10,
       "cost_usd": 0,
       "cart_total": 387,
       "engine": "local-planner"
@@ -128,7 +128,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 5,
+      "latency_ms": 6,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -152,7 +152,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 7,
+      "latency_ms": 6,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -164,7 +164,7 @@
       "pass": true,
       "issues": [],
       "tools": 5,
-      "latency_ms": 6,
+      "latency_ms": 5,
       "cost_usd": 0,
       "cart_total": 134,
       "engine": "local-planner"
@@ -176,7 +176,7 @@
       "pass": true,
       "issues": [],
       "tools": 4,
-      "latency_ms": 7,
+      "latency_ms": 8,
       "cost_usd": 0,
       "cart_total": 222,
       "engine": "local-planner"
@@ -188,7 +188,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 7,
+      "latency_ms": 6,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -212,7 +212,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 9,
+      "latency_ms": 7,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -236,7 +236,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 10,
+      "latency_ms": 8,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -260,7 +260,7 @@
       "pass": true,
       "issues": [],
       "tools": 4,
-      "latency_ms": 7,
+      "latency_ms": 8,
       "cost_usd": 0,
       "cart_total": 315,
       "engine": "local-planner"
@@ -284,7 +284,7 @@
       "pass": true,
       "issues": [],
       "tools": 4,
-      "latency_ms": 9,
+      "latency_ms": 8,
       "cost_usd": 0,
       "cart_total": 188,
       "engine": "local-planner"
@@ -320,7 +320,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 6,
+      "latency_ms": 5,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -332,7 +332,7 @@
       "pass": true,
       "issues": [],
       "tools": 4,
-      "latency_ms": 4,
+      "latency_ms": 3,
       "cost_usd": 0,
       "cart_total": 134,
       "engine": "local-planner"
@@ -356,7 +356,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 6,
+      "latency_ms": 7,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -368,7 +368,7 @@
       "pass": true,
       "issues": [],
       "tools": 4,
-      "latency_ms": 8,
+      "latency_ms": 9,
       "cost_usd": 0,
       "cart_total": 458,
       "engine": "local-planner"
@@ -392,7 +392,7 @@
       "pass": true,
       "issues": [],
       "tools": 0,
-      "latency_ms": 0,
+      "latency_ms": 1,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -416,7 +416,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 6,
+      "latency_ms": 5,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -440,7 +440,7 @@
       "pass": true,
       "issues": [],
       "tools": 4,
-      "latency_ms": 5,
+      "latency_ms": 6,
       "cost_usd": 0,
       "cart_total": 508,
       "engine": "local-planner"
@@ -464,7 +464,7 @@
       "pass": true,
       "issues": [],
       "tools": 2,
-      "latency_ms": 6,
+      "latency_ms": 7,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"
@@ -476,7 +476,7 @@
       "pass": true,
       "issues": [],
       "tools": 0,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "cost_usd": 0,
       "cart_total": 0,
       "engine": "local-planner"

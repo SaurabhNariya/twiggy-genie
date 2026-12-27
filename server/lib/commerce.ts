@@ -123,12 +123,24 @@ export function getUserByToken(db: Database, token?: string | null): UserProfile
   if (!token) return null;
   const uid = verifyTokenSignature(token);
   if (!uid) return null;
-  const row = queryOne<UserRow>(
+  const sessionRow = queryOne<UserRow>(
     db,
     `SELECT u.* FROM users u INNER JOIN sessions s ON s.user_id = u.id WHERE s.token = ? AND u.id = ?`,
     [token, uid]
   );
-  return row ? rowToProfile(row) : null;
+  if (sessionRow) return rowToProfile(sessionRow);
+
+  // If the server restarted on an ephemeral filesystem, re-link valid HMAC-signed tokens for existing DB users (e.g. demo user)
+  const userRow = queryOne<UserRow>(db, 'SELECT * FROM users WHERE id = ?', [uid]);
+  if (userRow) {
+    runSql(db, 'INSERT OR IGNORE INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)', [
+      token,
+      uid,
+      new Date().toISOString()
+    ]);
+    return rowToProfile(userRow);
+  }
+  return null;
 }
 
 export function signupUser(
